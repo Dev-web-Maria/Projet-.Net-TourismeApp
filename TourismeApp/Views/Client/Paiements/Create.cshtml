@@ -1,0 +1,70 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var reservation = ViewBag.Reservation as TourismeApp.Models.Reservation;
+    ViewData["Title"] = "Paiement";
+}
+
+<div class="container mt-5">
+    <div class="card shadow border-0">
+        <div class="card-body">
+
+            <h3 class="text-warning mb-4">
+                <i class="bi bi-credit-card"></i> Paiement de la réservation
+            </h3>
+
+            <p>
+                <strong>Offre :</strong>
+                @reservation!.OffreTouristique.Titre
+            </p>
+
+            <p>
+                <strong>Montant :</strong>
+                <span class="text-warning fw-bold">
+                    @reservation.PrixTotal DH
+                </span>
+            </p>
+
+            <!-- FORMULAIRE PAIEMENT -->
+            <form asp-controller="PaiementsClient"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="reservationId"
+                       value="@reservation.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Méthode de paiement
+                    </label>
+
+                    <select name="methode"
+                            class="form-select"
+                            required>
+                        <option value="">-- Choisir --</option>
+                        <option value="Carte bancaire">Carte bancaire</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Virement bancaire">Virement bancaire</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit"
+                            class="btn btn-success">
+                        <i class="bi bi-lock-fill"></i> Payer
+                    </button>
+
+                    <a asp-controller="ClientReservations"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

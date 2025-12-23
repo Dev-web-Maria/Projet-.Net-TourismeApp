@@ -1,0 +1,225 @@
+﻿@*
+    LAYOUT ADMIN AVEC SIDEBAR FIXE
+*@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/sandstone/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: #f8fafc;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #f47c3c;
+            padding-top: 10px;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-brand {
+            color: white;
+            text-align: center;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-brand img {
+            max-height: 60px;
+            width: auto;
+            margin: 0 auto 10px;
+            display: block;
+            transition: all 0.3s ease;
+            object-fit: contain;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0.8;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            margin: 0 10px;
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            transform: translateX(5px);
+            border-left-color: white;
+        }
+
+        .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 3px solid white;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 10px 15px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            background: rgba(0,0,0,0.05);
+        }
+
+        .sidebar-footer a {
+            display: block;
+            color: rgba(255,255,255,0.8);
+            padding: 8px 15px;
+            margin: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-footer a:hover {
+            color: white;
+            background: rgba(255,255,255,0.15);
+            transform: translateX(3px);
+            text-decoration: none;
+        }
+
+        .sidebar-footer a i {
+            margin-right: 8px;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .navbar-admin {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-admin .title {
+            font-weight: bold;
+            color: #b58900;
+            font-size: 18px;
+        }
+
+        .navbar-admin .user-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #b58900;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            border-radius: 8px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+    </style>
+
+    @* Permettre aux vues d'injecter des styles spécifiques *@
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <img src="/images/image-removebg-preview.png" alt="Logo" class="logo">
+            <small>Panneau d'administration</small>
+        </div>
+
+        <a href="/admin/dashboard" class="@(Context.Request.Path.StartsWithSegments("/admin/dashboard") ? "active" : "")"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+        <a href="/Offres" class="@(Context.Request.Path.StartsWithSegments("/Offres") ? "active" : "")"><i class="bi bi-compass"></i> Offres touristiques</a>
+        <a href="/Clients" class="@(Context.Request.Path.StartsWithSegments("/Clients") ? "active" : "")"><i class="bi bi-people"></i> Clients</a>
+        <a href="/Reservations" class="@(Context.Request.Path.StartsWithSegments("/Reservations") ? "active" : "")"><i class="bi bi-calendar-check"></i> Réservations</a>
+        <a href="/Paiements" class="@(Context.Request.Path.StartsWithSegments("/Paiements") ? "active" : "")"><i class="bi bi-credit-card"></i> Paiements</a>
+        <a href="/Factures" class="@(Context.Request.Path.StartsWithSegments("/Factures") ? "active" : "")"><i class="bi bi-receipt"></i> Factures</a>
+
+        <div class="sidebar-footer">
+            <a href="/"><i class="bi bi-box-arrow-left"></i> Retour au site</a>
+            <a href="/Authentification/Logout"><i class="bi bi-power"></i> Déconnexion</a>
+        </div>
+    </div>
+
+     <!-- CONTENT -->
+    <div class="content">
+    @* 
+        <nav class="navbar-admin">
+            <span class="title">
+                <i class="bi bi-speedometer2"></i> Interface Administrateur
+            </span>
+            <span class="user-info">
+                <i class="bi bi-person-circle"></i> Connecté en tant qu'Admin
+            </span>
+        </nav>
+    *@
+        @RenderBody()
+    </div> 
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

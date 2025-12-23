@@ -1,0 +1,168 @@
+﻿@model TourismeApp.Models.OffreTouristique
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .offer-header {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .offer-image {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .offer-title {
+        font-size: 32px;
+        font-weight: bold;
+        color: #b58900;
+        margin-top: 20px;
+    }
+
+    .info-box {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+
+    .comment-box {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- IMAGE -->
+    <div class="offer-header">
+        <img src="@Model.ImageUrl" class="offer-image"
+             onerror="this.src='https://via.placeholder.com/800x350?text=Pas+de+photo';" />
+    </div>
+
+    <!-- TITRE + DESTINATION -->
+    <h1 class="offer-title">@Model.Titre</h1>
+    <h5 class="text-muted">@Model.Destination</h5>
+
+    <!-- INFOS OFFRE -->
+    <div class="info-box">
+        <p><strong>Description :</strong></p>
+        <p>@Model.Description</p>
+
+        <p>
+            <strong>Prix / personne :</strong>
+            <span class="text-warning" style="font-size:20px;">
+                @Model.Prix DH
+            </span>
+        </p>
+
+        @{
+            double noteMoyenne = ViewBag.NoteMoyenne ?? 0.0;
+            int noteCount = ViewBag.NoteCount ?? 0;
+        }
+
+        @if (noteCount > 0)
+        {
+            <p class="mb-2">
+                <strong>Note moyenne :</strong>
+                <span class="text-warning ms-1">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Math.Round(noteMoyenne))
+                        {
+                            <i class="bi bi-star-fill"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-star"></i>
+                        }
+                    }
+                </span>
+                <span class="small text-muted ms-1">(@noteMoyenne.ToString("0.0") / 5 - @noteCount avis)</span>
+            </p>
+        }
+
+        @{
+            var placesRestantes = (int)(ViewBag.PlacesRestantes ?? Model.NombrePlaces);
+            var placesMax = (int)(ViewBag.PlacesMax ?? Model.NombrePlaces);
+            var plusDePlaces = placesRestantes <= 0;
+        }
+
+        <p>
+            <strong>Places disponibles :</strong>
+            @if (plusDePlaces)
+            {
+                <span class="badge bg-danger fs-6">Complet</span>
+            }
+            else
+            {
+                <span class="badge @(placesRestantes <= 3 ? "bg-warning" : "bg-success") fs-6">
+                    @placesRestantes / @placesMax
+                </span>
+                @if (placesRestantes <= 3)
+                {
+                    <span class="text-danger small fw-bold ms-2">
+                        <i class="bi bi-exclamation-circle"></i> Plus que @placesRestantes place(s) !
+                    </span>
+                }
+            }
+        </p>
+
+        <!-- BOUTON RÉSERVER -->
+        @if (plusDePlaces)
+        {
+            <button class="btn btn-secondary btn-lg mt-3" disabled>
+                <i class="bi bi-x-circle"></i> Complet - Plus de places
+            </button>
+        }
+        else
+        {
+            <a asp-controller="ClientReservations" asp-action="Create" asp-route-offreId="@Model.Id"
+               class="btn btn-warning text-white btn-lg mt-3">
+                <i class="bi bi-calendar-check"></i> Réserver cette offre
+            </a>
+        }
+    </div>
+
+    <!-- COMMENTAIRES -->
+    <h3 class="mt-5 mb-3">Commentaires des voyageurs ✨</h3>
+
+    @if (Model.Commentaires != null && Model.Commentaires.Any())
+    {
+        foreach (var c in Model.Commentaires)
+        {
+            <div class="comment-box">
+                <strong>@c.Auteur</strong>
+                <span class="text-muted">(@c.DateCommentaire.ToShortDateString())</span>
+                @if (c.Note > 0)
+                {
+                    <div class="text-warning small mb-1">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= c.Note)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-star"></i>
+                            }
+                        }
+                    </div>
+                }
+                <p>@c.Texte</p>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-muted">Aucun commentaire pour le moment.</p>
+    }
+
+</div>

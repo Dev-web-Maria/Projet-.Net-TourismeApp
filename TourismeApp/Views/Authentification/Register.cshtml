@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Inscription";
+}
+
+<div class="auth-page">
+    <div class="auth-card card shadow p-4">
+
+        <h3 class="text-center text-success mb-4">
+            <i class="bi bi-person-plus"></i> Inscription
+        </h3>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Nom</label>
+                <input name="nom" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input name="email" type="email" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mot de passe</label>
+                <input name="password" type="password" class="form-control" required />
+            </div>
+
+            <button class="btn btn-success w-100">
+                Créer le compte
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a asp-action="Login">J'ai déjà un compte</a>
+        </div>
+
+    </div>
+</div>

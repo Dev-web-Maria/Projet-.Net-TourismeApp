@@ -1,0 +1,84 @@
+﻿@model TourismeApp.Models.Facture
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Détails de la facture";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning mb-0">
+            <i class="bi bi-receipt"></i> Détails de la Facture
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <i class="bi bi-info-circle"></i> Informations de la facture
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Numéro de facture</label>
+                            <p class="fs-4 fw-bold text-primary mb-0">
+                                <i class="bi bi-hash"></i> @Model.NumeroFacture
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Date de facturation</label>
+                            <p class="fs-5 mb-0">
+                                <i class="bi bi-calendar text-secondary"></i> @Model.DateFacture.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Client</label>
+                            <p class="fs-5 fw-bold mb-0">
+                                <i class="bi bi-person text-warning"></i> @Model.Reservation?.Client?.Nom
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Offre touristique</label>
+                            <p class="fs-5 fw-bold mb-0">
+                                <i class="bi bi-compass text-warning"></i> @Model.Reservation?.OffreTouristique?.Titre
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Nombre de personnes</label>
+                            <p class="fs-5 mb-0">
+                                <i class="bi bi-people text-primary"></i> @Model.Reservation?.NombrePersonnes personne(s)
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Total facturé</label>
+                            <p class="fs-3 fw-bold text-success mb-0">@Model.Total DH</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="DownloadPdf" asp-route-id="@Model.Id" class="btn btn-success px-4">
+                            <i class="bi bi-file-earmark-pdf"></i> Télécharger PDF
+                        </a>
+                        @* <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-4">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary px-4">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a> *@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

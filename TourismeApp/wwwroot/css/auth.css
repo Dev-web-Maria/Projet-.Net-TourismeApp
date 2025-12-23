@@ -1,0 +1,36 @@
+/* PAGE AUTH FULL SCREEN */
+.auth-page {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('/images/auth/bg1.jpg') center / cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 15px;
+    z-index: 1;
+    overflow-y: auto;
+}
+
+/* CARTE */
+.auth-card {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 14px;
+    background: white;
+}
+
+/* Navbar doit rester au-dessus */
+header {
+    position: relative;
+    z-index: 1000;
+}
+
+/* Cacher le container parent quand on est sur la page auth */
+body:has(.auth-page) .container.mt-4 {
+    padding: 0;
+    margin: 0;
+    max-width: 100%;
+}

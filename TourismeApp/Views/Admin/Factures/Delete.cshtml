@@ -1,0 +1,84 @@
+﻿@model TourismeApp.Models.Facture
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Supprimer la facture";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger mb-0">
+            <i class="bi bi-exclamation-triangle"></i> Supprimer cette Facture ?
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <i class="bi bi-trash"></i> Confirmation de suppression
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <strong>Attention !</strong> Cette action est irréversible. La facture sera définitivement supprimée.
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Numéro de facture</label>
+                            <p class="fs-5 fw-bold text-primary mb-0">@Model.NumeroFacture</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Date de facturation</label>
+                            <p class="fs-5 mb-0">@Model.DateFacture.ToString("dd/MM/yyyy")</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Client</label>
+                            <p class="fs-5 fw-bold mb-0">
+                                <i class="bi bi-person text-warning"></i> @Model.Reservation?.Client?.Nom
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Total</label>
+                            <p class="fs-4 fw-bold text-danger mb-0">@Model.Total DH</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-trash"></i> Confirmer la suppression
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary px-4">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px; font-size: 36px;">
+                        <i class="bi bi-trash"></i>
+                    </div>
+                    <h5 class="fw-bold text-danger">@Model.NumeroFacture</h5>
+                    <p class="text-muted small mb-0">Sera supprimée définitivement</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

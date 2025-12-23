@@ -1,0 +1,102 @@
+@model TourismeApp.Models.Client
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Mon Profil";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Mon Profil
+                    </h4>
+                </div>
+
+                <div class="card-body">
+                    <!-- INFORMATIONS PERSONNELLES -->
+                    <div class="mb-4">
+                        <h5 class="text-muted border-bottom pb-2">
+                            <i class="bi bi-info-circle"></i> Informations personnelles
+                        </h5>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Nom complet</label>
+                                <p class="fw-bold fs-5 mb-0">
+                                    <i class="bi bi-person text-warning"></i> @Model.Nom
+                                </p>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Adresse email</label>
+                                <p class="fw-bold fs-5 mb-0">
+                                    <i class="bi bi-envelope text-warning"></i> @Model.Email
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COORDONNÉES -->
+                    <div class="mb-4">
+                        <h5 class="text-muted border-bottom pb-2">
+                            <i class="bi bi-geo-alt"></i> Coordonnées
+                        </h5>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Téléphone</label>
+                                @if (!string.IsNullOrEmpty(Model.Telephone))
+                                {
+                                    <p class="fw-bold fs-5 mb-0">
+                                        <i class="bi bi-telephone text-success"></i> @Model.Telephone
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted fst-italic mb-0">
+                                        <i class="bi bi-telephone text-muted"></i> Non renseigné
+                                    </p>
+                                }
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Adresse</label>
+                                @if (!string.IsNullOrEmpty(Model.Adresse))
+                                {
+                                    <p class="fw-bold fs-5 mb-0">
+                                        <i class="bi bi-house text-success"></i> @Model.Adresse
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted fst-italic mb-0">
+                                        <i class="bi bi-house text-muted"></i> Non renseignée
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOUTON MODIFIER -->
+                    <div class="text-center mt-4">
+                        <a asp-action="Edit" class="btn btn-warning text-white px-5">
+                            <i class="bi bi-pencil-square"></i> Modifier mes informations
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

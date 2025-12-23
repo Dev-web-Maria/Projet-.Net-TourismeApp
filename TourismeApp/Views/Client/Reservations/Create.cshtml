@@ -1,0 +1,151 @@
+﻿@model TourismeApp.Models.Reservation
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Nouvelle réservation";
+}
+
+<h2 class="text-warning mb-4">
+    <i class="bi bi-calendar-plus"></i> Nouvelle réservation
+</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+            </div>
+        }
+
+        <form asp-action="Create" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="OffreTouristiqueId" />
+
+            <!-- OFFRE -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Offre</label>
+                <input class="form-control"
+                       value="@Model.OffreTouristique?.Titre"
+                       readonly />
+            </div>
+
+            <!-- DATES -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-calendar-event"></i> Date début
+                    </label>
+                    <input asp-for="DateDebutSejour"
+                           type="date"
+                           class="form-control"
+                           required />
+                    <span asp-validation-for="DateDebutSejour" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-calendar-check"></i> Date fin
+                    </label>
+                    <input asp-for="DateFinSejour"
+                           type="date"
+                           class="form-control"
+                           required />
+                    <span asp-validation-for="DateFinSejour" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- PERSONNES -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-people"></i> Nombre de personnes
+                </label>
+                <input asp-for="NombrePersonnes"
+                       type="number"
+                       min="1"
+                       max="@ViewBag.PlacesRestantes"
+                       class="form-control"
+                       required />
+                <small class="text-muted">
+                    Places restantes : @ViewBag.PlacesRestantes / @ViewBag.PlacesMax
+                </small>
+                <span asp-validation-for="NombrePersonnes" class="text-danger"></span>
+            </div>
+
+            <!-- ESTIMATION DYNAMIQUE -->
+            <div class="alert alert-info mt-4" id="pricePreview" style="display:none;">
+                <i class="bi bi-calculator"></i>
+                <strong>Prix estimé :</strong>
+                <span id="estimatedPrice">0</span> DH
+                <div class="small text-muted mt-1" id="discountInfo"></div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-white">
+                    <i class="bi bi-check-circle"></i> Confirmer la réservation
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Prix défini par l'admin = prix / personne / jour
+        const prixParJour = @Model.OffreTouristique.Prix;
+
+        const debutInput = document.querySelector('[name="DateDebutSejour"]');
+        const finInput = document.querySelector('[name="DateFinSejour"]');
+        const personnesInput = document.querySelector('[name="NombrePersonnes"]');
+
+        const priceBox = document.getElementById("pricePreview");
+        const priceText = document.getElementById("estimatedPrice");
+        const discountInfo = document.getElementById("discountInfo");
+
+        function calculerPrix() {
+            if (!debutInput.value || !finInput.value || !personnesInput.value) {
+                priceBox.style.display = "none";
+                return;
+            }
+
+            const debut = new Date(debutInput.value);
+            const fin = new Date(finInput.value);
+            const personnes = parseInt(personnesInput.value);
+
+            const duree = Math.floor((fin - debut) / (1000 * 60 * 60 * 24));
+
+            if (duree <= 0 || personnes <= 0) {
+                priceBox.style.display = "none";
+                return;
+            }
+
+            let prix = prixParJour * duree * personnes;
+            let reduction = false;
+
+            // Réduction automatique
+            if (duree > 5) {
+                prix *= 0.90;
+                reduction = true;
+            }
+
+            priceText.textContent = prix.toFixed(2);
+
+            discountInfo.textContent = reduction
+                ? "🎁 Réduction de 10% appliquée (séjour supérieur à 5 jours)"
+                : "";
+
+            priceBox.style.display = "block";
+        }
+
+        debutInput.addEventListener("change", calculerPrix);
+        finInput.addEventListener("change", calculerPrix);
+        personnesInput.addEventListener("input", calculerPrix);
+    </script>
+}

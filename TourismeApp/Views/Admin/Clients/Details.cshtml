@@ -1,0 +1,98 @@
+﻿@model TourismeApp.Models.Client
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Détails du client";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning mb-0">
+            <i class="bi bi-person-lines-fill"></i> Détails du Client
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <i class="bi bi-info-circle"></i> Informations du client
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Nom complet</label>
+                            <p class="fs-5 fw-bold mb-0">
+                                <i class="bi bi-person text-warning"></i> @Model.Nom
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Adresse email</label>
+                            <p class="fs-5 fw-bold mb-0">
+                                <i class="bi bi-envelope text-warning"></i> @Model.Email
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Téléphone</label>
+                            <p class="fs-5 mb-0">
+                                @if (!string.IsNullOrEmpty(Model.Telephone))
+                                {
+                                    <span><i class="bi bi-telephone text-success"></i> @Model.Telephone</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic"><i class="bi bi-telephone"></i> Non renseigné</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Adresse</label>
+                            <p class="fs-5 mb-0">
+                                @if (!string.IsNullOrEmpty(Model.Adresse))
+                                {
+                                    <span><i class="bi bi-geo-alt text-success"></i> @Model.Adresse</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic"><i class="bi bi-geo-alt"></i> Non renseignée</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
+                            <i class="bi bi-pencil-square"></i> Modifier
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-4">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary px-4">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-warning text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px; font-size: 36px;">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h5 class="fw-bold">@Model.Nom</h5>
+                    <p class="text-muted small mb-0">Client enregistré</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,93 @@
+﻿@*
+    LAYOUT ADMIN AVEC SIDEBAR FIXE
+*@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap / Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/sandstone/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+
+    <style>
+        body {
+            background: #f7f3e9; /* beige désert */
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #b58900; /* doré désert */
+            padding-top: 30px;
+        }
+
+            .sidebar a {
+                display: block;
+                padding: 15px 25px;
+                color: white;
+                font-size: 17px;
+                text-decoration: none;
+            }
+
+                .sidebar a:hover {
+                    background: #8c6d00;
+                }
+
+        .content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .navbar-admin {
+            background: white;
+            border-bottom: 2px solid #e2d9c3;
+            padding: 12px 25px;
+        }
+
+        .dashboard-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #b58900;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h4 class="text-center text-white mb-4">🏜️ Admin Panel</h4>
+
+        
+        <a href="/Offres">🌍 Offres touristiques</a>
+        <a href="/Clients">👤 Clients</a>
+        <a href="/Reservations">📅 Réservations</a>
+        <a href="/Paiements">💳 Paiements</a>
+        <a href="/Factures">🧾 Factures</a>
+        <a href="/"> logout</a>
+       
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        <nav class="navbar-admin mb-4">
+            <span>Interface Administrateur</span>
+        </nav>
+
+        @RenderBody()
+    </div>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

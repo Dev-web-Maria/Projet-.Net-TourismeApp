@@ -1,0 +1,139 @@
+﻿@model IEnumerable<TourismeApp.Models.Reservation>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Gestion des réservations";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning fw-bold mb-0">
+            <i class="bi bi-calendar-check"></i> Gestion des Réservations
+        </h2>
+        <!-- <a asp-action="Create" class="btn btn-warning text-white">
+            <i class="bi bi-plus-circle"></i> Nouvelle réservation
+        </a> -->
+    </div>
+
+
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-white">
+            <i class="bi bi-list-ul"></i> Liste des réservations
+        </div>
+        <div class="card-body p-0">
+
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>Offre</th>
+                        <th>Client</th>
+                        <th>Pers.</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th style="width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr class="text-center">
+
+                            <td class="fw-semibold">@r.OffreTouristique?.Titre</td>
+                            <td>@r.Client?.Nom</td>
+                            <td>@r.NombrePersonnes</td>
+                            <td class="text-warning fw-bold">
+                                @r.PrixTotal DH
+                            </td>
+
+                            <!-- STATUT -->
+                            <td>
+                                @if (r.Statut == "Payée")
+                                {
+                                    <span class="badge bg-primary px-3 py-2">
+                                        <i class="bi bi-credit-card"></i> Payée
+                                    </span>
+                                }
+                                else if (r.Statut == "Confirmée")
+                                {
+                                    <span class="badge bg-success px-3 py-2">
+                                        <i class="bi bi-check-circle"></i> Confirmée
+                                    </span>
+                                }
+                                else if (r.Statut == "Annulée")
+                                {
+                                    <span class="badge bg-danger px-3 py-2">
+                                        <i class="bi bi-x-circle"></i> Annulée
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                        <i class="bi bi-hourglass-split"></i> En attente
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @r.DateReservation.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td class="text-center">
+
+                                <!-- VOIR -->
+                                <a asp-action="Details" asp-route-id="@r.Id"
+                                   class="btn btn-outline-secondary btn-sm me-1"
+                                   title="Voir les détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+
+
+                                <!-- CONFIRMER -->
+                                @if (r.Statut != "Payée" && r.Statut != "Confirmée")
+                                {
+                                    <form asp-action="Confirmer" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-success btn-sm me-1" title="Confirmer">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm me-1 disabled" title="Déjà confirmé/payé" disabled>
+                                        <i class="bi bi-check-circle"></i>
+                                    </button>
+                                }
+
+                                <!-- ANNULER -->
+                                @if (r.Statut != "Payée" && r.Statut != "Annulée")
+                                {
+                                    <form asp-action="Annuler" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Annuler">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm disabled" title="Déjà annulé/payé" disabled>
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>

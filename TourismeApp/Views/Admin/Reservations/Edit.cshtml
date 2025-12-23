@@ -1,0 +1,91 @@
+﻿@model TourismeApp.Models.Reservation
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Modifier la réservation";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning mb-0">
+            <i class="bi bi-pencil-square"></i> Modifier la Réservation
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <i class="bi bi-calendar-check"></i> Modification de la réservation #@Model.Id
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-person"></i> Client
+                        </label>
+                        <select asp-for="ClientId" class="form-select" required>
+                            @foreach (var c in ViewBag.Clients)
+                            {
+                                <option value="@c.Id">@c.Nom (@c.Email)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-compass"></i> Offre touristique
+                        </label>
+                        <select asp-for="OffreTouristiqueId" class="form-select" required>
+                            @foreach (var o in ViewBag.Offres)
+                            {
+                                <option value="@o.Id">@o.Titre — @o.Prix DH</option>
+                            }
+                        </select>
+                        <span asp-validation-for="OffreTouristiqueId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-people"></i> Nombre de personnes
+                        </label>
+                        <input asp-for="NombrePersonnes" type="number" class="form-control" min="1" required />
+                        <span asp-validation-for="NombrePersonnes" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-flag"></i> Statut
+                        </label>
+                        <select asp-for="Statut" class="form-select">
+                            <option value="En attente">En attente</option>
+                            <option value="Confirmée">Confirmée</option>
+                            <option value="Payée">Payée</option>
+                            <option value="Annulée">Annulée</option>
+                        </select>
+                        <span asp-validation-for="Statut" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save"></i> Enregistrer les modifications
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary px-4">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

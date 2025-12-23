@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Safary Agency</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
+</head>
+<body>
+
+    <!-- BACKGROUND SLIDER -->
+    <div class="auth-bg">
+        <div class="auth-slider">
+            <div class="auth-slide" style="background-image:url('/images/auth/bg1.jpg')"></div>
+            <div class="auth-slide" style="background-image:url('/images/auth/bg2.jpg')"></div>
+            <div class="auth-slide" style="background-image:url('/images/auth/bg3.jpg')"></div>
+            <div class="auth-slide" style="background-image:url('/images/auth/bg4.jpg')"></div>
+        </div>
+    </div>
+
+    <div class="auth-overlay"></div>
+
+    <!-- CONTENT -->
+    <div class="container d-flex align-items-center justify-content-center vh-100">
+        @RenderBody()
+    </div>
+
+</body>
+</html>

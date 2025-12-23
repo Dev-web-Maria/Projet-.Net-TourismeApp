@@ -1,0 +1,126 @@
+﻿@model IEnumerable<TourismeApp.Models.OffreTouristique>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Gestion des Offres";
+}
+
+<style>
+    .search-bar {
+        max-width: 400px;
+    }
+
+    .offer-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .offer-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+
+    .offer-img {
+        height: 180px;
+        object-fit: cover;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning fw-bold mb-0">
+            <i class="bi bi-compass"></i> Gestion des Offres Touristiques
+        </h2>
+        <a asp-action="Create" class="btn btn-warning text-white">
+            <i class="bi bi-plus-circle"></i> Nouvelle offre
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="mb-4 d-flex justify-content-end">
+        <form method="get" asp-action="Index" id="searchForm" class="d-flex gap-2" style="max-width: 300px;">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text"
+                       name="search"
+                       class="form-control border-start-0 ps-0"
+                       placeholder="Rechercher..."
+                       value="@Context.Request.Query["search"]"
+                       oninput="document.getElementById('searchForm').submit();"
+                       onfocus="var val=this.value; this.value=''; this.value= val;"
+                       autofocus />
+                @if (!string.IsNullOrEmpty(Context.Request.Query["search"]))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary border-start-0">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+
+    <!-- GRILLE DES OFFRES -->
+    <div class="row">
+        @foreach (var offre in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card shadow-sm border-0 h-100 offer-card">
+                    <img src="@offre.ImageUrl"
+                         class="card-img-top offer-img"
+                         onerror="this.src='https://via.placeholder.com/600x300?text=Image+non+disponible';" />
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@offre.Titre</h5>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-geo-alt"></i> @offre.Destination
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="fs-5 fw-bold text-warning">@offre.Prix DH</span>
+                            <span class="text-muted small">/ personne</span>
+                        </p>
+
+                        <p class="small mb-3">
+                            <i class="bi bi-people"></i>
+                            <span class="badge bg-success">@offre.NombrePlaces places</span>
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@offre.Id" 
+                               class="btn btn-outline-secondary btn-sm flex-fill">
+                                <i class="bi bi-eye"></i> Détails
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@offre.Id" 
+                               class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@offre.Id" 
+                               class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> Aucune offre ne correspond à votre recherche.
+        </div>
+    }
+</div>

@@ -1,0 +1,18 @@
+﻿@model TourismeApp.Models.Reservation
+
+<h2>Réserver cette offre</h2>
+
+<form method="post" action="/Reservations/Create">
+
+    <input asp-for="ClientId" type="hidden" />
+    <input asp-for="OffreTouristiqueId" type="hidden" />
+
+    <div class="form-group mb-3">
+        <label>Nombre de personnes</label>
+        <input asp-for="NombrePersonnes" class="form-control" min="1" value="1" />
+    </div>
+
+    <button class="btn btn-success">Réserver</button>
+    <a href="/Offres" class="btn btn-secondary">Retour</a>
+
+</form>

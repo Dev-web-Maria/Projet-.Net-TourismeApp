@@ -1,0 +1,435 @@
+@model IEnumerable<TourismeApp.Models.OffreTouristique>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Nos offres";
+
+    decimal? minPrix = ViewBag.MinPrix as decimal?;
+    decimal? maxPrix = ViewBag.MaxPrix as decimal?;
+    string destinationFilter = ViewBag.DestinationFilter as string ?? string.Empty;
+    var destinations = ViewBag.Destinations as IEnumerable<string> ?? Enumerable.Empty<string>();
+    int? minNote = ViewBag.MinNote as int?;
+    var notesMoyennes = ViewBag.NotesMoyennes as IDictionary<int, double> ?? new Dictionary<int, double>();
+    var notesCount = ViewBag.NotesCount as IDictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<style>
+    .offres-filter-card {
+        border-radius: 14px;
+    }
+
+    .offres-filter-card .form-label {
+        font-weight: 600;
+    }
+
+    .offre-card img {
+        height: 190px;
+        object-fit: cover;
+    }
+
+    .offre-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .offre-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 26px rgba(0,0,0,0.15);
+    }
+    
+    .rating-filter .bi-star-fill {
+        color: #ffc107;
+    }
+    
+    .rating-filter .bi-star {
+        color: #e4e5e9;
+    }
+    
+    .rating-filter .star-rating:hover .bi-star,
+    .rating-filter .star-rating:hover ~ .star-rating .bi-star {
+        color: #ffc107;
+    }
+</style>
+
+<h2 class="text-center text-warning mb-4">Nos offres touristiques</h2>
+
+<div class="row g-4">
+    <!-- Colonne filtres -->
+    <div class="col-lg-3">
+        <div class="card shadow-sm offres-filter-card">
+            <div class="card-header bg-white border-0 pb-0">
+                <h5 class="text-warning mb-1">
+                    <i class="bi bi-funnel"></i> Filtrer les offres
+                </h5>
+                <small class="text-muted">Affinez les résultats selon votre budget et destination.</small>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="Index" asp-controller="OffresClient">
+                    <div class="mb-3">
+                        <label class="form-label">Prix minimum (DH)</label>
+                        <input type="number"
+                               name="minPrix"
+                               class="form-control"
+                               min="0"
+                               step="10"
+                               value="@(minPrix?.ToString() ?? "")" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Prix maximum (DH)</label>
+                        <input type="number"
+                               name="maxPrix"
+                               class="form-control"
+                               min="0"
+                               step="10"
+                               value="@(maxPrix?.ToString() ?? "")" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ville / Destination</label>
+                        <select name="destination" class="form-select">
+                            <option value="">Toutes les destinations</option>
+                            @foreach (var d in destinations)
+                            {
+                                if (!string.IsNullOrWhiteSpace(d))
+                                {
+                                    if (d == destinationFilter)
+                                    {
+                                        <option value="@d" selected="selected">@d</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@d">@d</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label d-block mb-2">Note minimale</label>
+                        <div class="d-flex align-items-center mb-2">
+                            <input type="hidden" name="minNote" id="minNoteValue" value="@(minNote?.ToString() ?? "")" />
+                            <div class="rating-filter d-flex" id="ratingStars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span class="star-rating" data-value="@i" style="cursor:pointer; font-size: 1.5rem;">
+                                        @if (minNote.HasValue && i <= minNote.Value)
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-warning"></i>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                            <span id="ratingText" class="ms-2 small text-muted">
+                                @if (minNote.HasValue)
+                                {
+                                    @($"{minNote.Value}+ étoiles")
+                                }
+                                else
+                                {
+                                    @("Toutes les notes")
+                                }
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning text-white">
+                            Appliquer les filtres
+                        </button>
+                        <a asp-action="Index" asp-controller="OffresClient" class="btn btn-outline-secondary btn-sm">
+                            Réinitialiser
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne offres -->
+    <div class="col-lg-9">
+        <div class="row g-4">
+            @foreach (var offre in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 offre-card">
+
+                        @{
+                                var cardImageUrl = !string.IsNullOrEmpty(offre.ImageUrl) ? offre.ImageUrl : "https://via.placeholder.com/600x300?text=Offre";
+                                var cardImageAlt = !string.IsNullOrEmpty(offre.Titre) ? offre.Titre : "Image de l'offre";
+                            }
+                            <img src="@cardImageUrl"
+                                 class="card-img-top"
+                                 alt="@cardImageAlt"
+                                 onerror="this.src='https://via.placeholder.com/600x300?text=Image+non+disponible';"
+                                 style="height: 190px; object-fit: cover;" />
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@offre.Titre</h5>
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-geo-alt"></i> @offre.Destination
+                            </p>
+
+                            @{
+                                double moyenne = notesMoyennes.ContainsKey(offre.Id) ? notesMoyennes[offre.Id] : 0;
+                                int nbAvis = notesCount.ContainsKey(offre.Id) ? notesCount[offre.Id] : 0;
+                            }
+
+                            @if (nbAvis > 0)
+                            {
+                                <p class="mb-1">
+                                    <span class="text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= Math.Round(moyenne))
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-star"></i>
+                                            }
+                                        }
+                                    </span>
+                                    <span class="small text-muted ms-1">@moyenne.ToString("0.0")/5 (@nbAvis @(nbAvis > 1 ? "avis" : "avis"))</span>
+                                </p>
+                            }
+
+                            <p class="mb-1">
+                                <strong>Prix :</strong>
+                                <span class="text-warning fw-bold">@offre.Prix.ToString("N0") DH</span>
+                            </p>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <!-- modal de détails -->
+                                <button type="button" 
+                                        class="btn btn-outline-primary btn-sm" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#offreModal-@offre.Id">
+                                    Voir détails
+                                </button>
+
+                                <!-- LOGIQUE RÉSERVER -->
+                                @if (!(User?.Identity?.IsAuthenticated ?? false))
+                                {
+                                    <!-- Visiteur : login -->
+                                    <a asp-controller="Authentification"
+                                       asp-action="Login"
+                                       class="btn btn-warning btn-sm text-white"
+                                       title="Connectez-vous pour réserver">
+                                        Réserver
+                                    </a>
+                                }
+                                else if (User?.IsInRole("Client") == true)
+                                {
+                                    <!-- Client connecté -->
+                                    <a asp-controller="ClientReservations"
+                                       asp-action="Create"
+                                       asp-route-offreId="@offre.Id"
+                                       class="btn btn-warning btn-sm text-white">
+                                        <i class="bi bi-calendar-plus"></i> Réserver
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center mt-4">
+                Aucune offre ne correspond à vos critères pour le moment.
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modals pour chaque offre -->
+@foreach (var offre in Model)
+{
+    <div class="modal fade" id="offreModal-@offre.Id" tabindex="-1" aria-labelledby="offreModalLabel-@offre.Id" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-warning" id="offreModalLabel-@offre.Id">@offre.Titre</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            @{
+                                var imageUrl = !string.IsNullOrEmpty(offre.ImageUrl) ? offre.ImageUrl : "https://via.placeholder.com/600x300?text=Offre";
+                                var imageAlt = !string.IsNullOrEmpty(offre.Titre) ? offre.Titre : "Image de l'offre";
+                            }
+                            <img src="@imageUrl"
+                                 class="img-fluid rounded mb-3"
+                                 onerror="this.src='https://via.placeholder.com/600x300?text=Image+non+disponible'" 
+                                 alt="@imageAlt"
+                                 style="max-height: 200px; width: 100%; object-fit: cover;">
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    @if (!string.IsNullOrEmpty(offre.Destination))
+                                    {
+                                        <span class="badge bg-primary">@offre.Destination</span>
+                                    }
+                                </div>
+                                <h4 class="text-warning mb-0">@offre.Prix.ToString("N0") DH</h4>
+                            </div>
+
+                            @{
+                                double moyenne = notesMoyennes.ContainsKey(offre.Id) ? notesMoyennes[offre.Id] : 0;
+                                int nbAvis = notesCount.ContainsKey(offre.Id) ? notesCount[offre.Id] : 0;
+                            }
+
+                            @if (nbAvis > 0)
+                            {
+                                <div class="mb-3">
+                                    <span class="text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi @(i <= Math.Round(moyenne) ? "bi-star-fill" : "bi-star") "></i>
+                                        }
+                                    </span>
+                                    <span class="text-muted ms-2">@moyenne.ToString("0.0")/5 (@nbAvis avis)</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Description</h6>
+                            <p>@(!string.IsNullOrEmpty(offre.Description) ? offre.Description : "Aucune description disponible")</p>
+                            
+                            <div class="mb-3">
+                                <h6 class="fw-bold">Détails du séjour</h6>
+                                <ul class="list-unstyled">
+                                    @if (offre.Duree > 0)
+                                    {
+                                        <li><i class="bi bi-calendar-check me-2"></i> Durée: @offre.Duree @(offre.Duree > 1 ? "jours" : "jour")</li>
+                                    }
+                                    <li><i class="bi bi-people me-2"></i> Places disponibles: @offre.NombrePlaces</li>
+                                    @if (offre.DateDebut != default)
+                                    {
+                                        <li><i class="bi bi-calendar-event me-2"></i> Début: @offre.DateDebut.ToString("d MMM yyyy")</li>
+                                    }
+                                    @if (offre.DateFin != default)
+                                    {
+                                        <li><i class="bi bi-calendar-event me-2"></i> Fin: @offre.DateFin.ToString("d MMM yyyy")</li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                @if (!(User?.Identity?.IsAuthenticated ?? false))
+                                {
+                                    <a asp-controller="Authentification" 
+                                   asp-action="Login" 
+                                   class="btn btn-warning text-white"
+                                   title="Se connecter pour effectuer une réservation">
+                                    <i class="bi bi-box-arrow-in-right"></i> Se connecter pour réserver
+                                </a>
+                                }
+                                else if (User?.IsInRole("Client") == true)
+                                {
+                                    <a asp-controller="ClientReservations" 
+                                       asp-action="Create" 
+                                       asp-route-offreId="@offre.Id" 
+                                       class="btn btn-warning text-white">
+                                        <i class="bi bi-calendar-plus"></i> Réserver maintenant
+                                    </a>
+                                }
+                                <a asp-controller="OffresClient" 
+                                   asp-action="Details" 
+                                   asp-route-id="@offre.Id" 
+                                   class="btn btn-outline-secondary">
+                                    <i class="bi bi-info-circle"></i> Voir tous les détails
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('.star-rating');
+            const minNoteInput = document.getElementById('minNoteValue');
+            const ratingText = document.getElementById('ratingText');
+            const form = document.querySelector('form');
+            
+            // Gestion du clic sur les étoiles
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    
+                    // Si on clique sur la même étoile que la sélection actuelle, on désélectionne
+                    if (minNoteInput.value === value.toString()) {
+                        minNoteInput.value = '';
+                        ratingText.textContent = 'Toutes les notes';
+                        updateStars(0);
+                    } else {
+                        minNoteInput.value = value;
+                        ratingText.textContent = value + '+ étoiles';
+                        updateStars(value);
+                    }
+                    
+                    // Soumettre automatiquement le formulaire
+                    form.submit();
+                });
+                
+                // Effet de survol
+                star.addEventListener('mouseover', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    updateHoverStars(value);
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    updateStars(parseInt(minNoteInput.value || '0'));
+                });
+            });
+            
+            function updateStars(value) {
+                stars.forEach(star => {
+                    const starValue = parseInt(star.getAttribute('data-value'));
+                    const icon = star.querySelector('i');
+                    
+                    if (value > 0 && starValue <= value) {
+                        icon.classList.remove('bi-star');
+                        icon.classList.add('bi-star-fill');
+                    } else {
+                        icon.classList.remove('bi-star-fill');
+                        icon.classList.add('bi-star');
+                    }
+                });
+            }
+            
+            function updateHoverStars(value) {
+                stars.forEach(star => {
+                    const starValue = parseInt(star.getAttribute('data-value'));
+                    const icon = star.querySelector('i');
+                    
+                    if (starValue <= value) {
+                        icon.classList.remove('bi-star');
+                        icon.classList.add('bi-star-fill');
+                    } else {
+                        icon.classList.remove('bi-star-fill');
+                        icon.classList.add('bi-star');
+                    }
+                });
+            }
+            
+            // Initialiser l'affichage des étoiles
+            updateStars(parseInt(minNoteInput.value || '0'));
+        });
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@model TourismeApp.Models.Facture
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Nouvelle facture";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning mb-0">
+            <i class="bi bi-receipt"></i> Créer une Facture
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    @if (TempData["ErreurFacture"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["ErreurFacture"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-white">
+            <i class="bi bi-plus-circle"></i> Nouvelle facture
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-calendar-check"></i> Réservation
+                    </label>
+                    <select asp-for="ReservationId" class="form-select" required>
+                        <option value="">-- Sélectionner une réservation payée --</option>
+                        @foreach (var r in ViewBag.Reservations)
+                        {
+                            <option value="@r.Id">
+                                @r.Client.Nom - @r.OffreTouristique.Titre (@r.PrixTotal DH)
+                            </option>
+                        }
+                    </select>
+                    <small class="text-muted">Seules les réservations payées peuvent avoir une facture</small>
+                </div>
+
+                <hr />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning text-white px-4">
+                        <i class="bi bi-check-circle"></i> Créer la facture
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary px-4">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

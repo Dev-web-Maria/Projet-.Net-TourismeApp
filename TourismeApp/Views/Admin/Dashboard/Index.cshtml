@@ -1,0 +1,536 @@
+@model TourismeApp.Controllers.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Définition des couleurs basées sur l'interface fournie
+    var primaryColor = "#1e88e5";      
+    var successColor = "#43a047";     
+    var warningColor = "#ff9800";      
+    var dangerColor = "#e53935";       
+    var darkColor = "#263238";       
+    var lightColor = "#f5f7fa";       
+    var grayColor = "#607d8b";         
+}
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: @primaryColor;
+            --success: @successColor;
+            --warning: @warningColor;
+            --danger: @dangerColor;
+            --dark: @darkColor;
+            --light: @lightColor;
+            --gray: @grayColor;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --box-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .dashboard-header {
+            padding: 1.5rem 0 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-subtitle {
+            color: var(--gray);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Cartes de statistiques */
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: none;
+            overflow: hidden;
+            height: 100%;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-4px);
+                box-shadow: var(--box-shadow-hover);
+            }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+            .stat-icon.primary {
+                background-color: rgba(30, 136, 229, 0.1);
+                color: var(--primary);
+            }
+
+            .stat-icon.success {
+                background-color: rgba(67, 160, 71, 0.1);
+                color: var(--success);
+            }
+
+            .stat-icon.warning {
+                background-color: rgba(255, 152, 0, 0.1);
+                color: var(--warning);
+            }
+
+            .stat-icon.danger {
+                background-color: rgba(229, 57, 53, 0.1);
+                color: var(--danger);
+            }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+            .stat-trend.positive {
+                color: var(--success);
+            }
+
+            .stat-trend.negative {
+                color: var(--danger);
+            }
+
+        /* Cartes de contenu */
+        .content-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: none;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .card-header-custom {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .card-header-custom i {
+                color: var(--primary);
+                font-size: 1.2rem;
+            }
+
+        .card-body-custom {
+            padding: 1.5rem;
+        }
+
+        /* Tableaux */
+        .table-custom {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+            .table-custom thead th {
+                background-color: #f8fafc;
+                color: var(--gray);
+                font-weight: 600;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                padding: 0.75rem 1rem;
+                border-top: 1px solid rgba(0, 0, 0, 0.05);
+                border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+            }
+
+            .table-custom tbody td {
+                padding: 1rem;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                color: var(--dark);
+                font-weight: 400;
+                vertical-align: middle;
+            }
+
+            .table-custom tbody tr:hover {
+                background-color: #f8fafc;
+            }
+
+        /* Badges */
+        .badge-custom {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+
+        .badge-success-custom {
+            background-color: rgba(67, 160, 71, 0.1);
+            color: var(--success);
+        }
+
+        .badge-primary-custom {
+            background-color: rgba(30, 136, 229, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-warning-custom {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+        }
+
+        /* Graphique */
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+
+    </style>
+}
+
+<div class="container-fluid">
+    <!-- En-tête du dashboard -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Tableau de bord</h1>
+        <p class="dashboard-subtitle">Aperçu des performances et activités récentes</p>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row g-4 mb-5">
+        <!-- Total des réservations -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="card-body-custom">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="stat-icon primary">
+                            <i class="bi bi-calendar-check fs-4"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="bi bi-arrow-up-short"></i>
+                            <span>12%</span>
+                        </div>
+                    </div>
+                    <div class="stat-number">@Model.TotalReservations</div>
+                    <div class="stat-label">Total des réservations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenu total -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="card-body-custom">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="stat-icon success">
+                            <i class="bi bi-currency-dollar fs-4"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="bi bi-arrow-up-short"></i>
+                            <span>8%</span>
+                        </div>
+                    </div>
+                    <div class="stat-number">@Model.TotalRevenue.ToString("N2") DHs</div>
+                    <div class="stat-label">Revenu total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offres actives -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="card-body-custom">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="stat-icon warning">
+                            <i class="bi bi-tag fs-4"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="bi bi-arrow-up-short"></i>
+                            <span>5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-number">@Model.ActiveOffers</div>
+                    <div class="stat-label">Offres actives</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Utilisateurs -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="card-body-custom">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="stat-icon danger">
+                            <i class="bi bi-people fs-4"></i>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="bi bi-arrow-up-short"></i>
+                            <span>15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-number">@Model.TotalUsers</div>
+                    <div class="stat-label">Utilisateurs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LIGNE 2 : DERNIÈRES RÉSERVATIONS ================= -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="content-card">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-clock-history"></i>
+                        Dernières réservations
+                    </div>
+                    <a href="#" style="color: var(--primary); font-size: 0.9rem;">
+                        Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="card-body-custom p-0">
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Client</th>
+                                    <th>Offre</th>
+                                    <th>Date réservation</th>
+                                    <th class="text-end">Montant</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.DernieresReservations.Take(8))
+                                {
+                                    <tr>
+                                        <td><strong>#@r.Id</strong></td>
+                                        <td>@r.Client</td>
+                                        <td class="text-truncate" style="max-width:160px">@r.Offre</td>
+                                        <td>@r.DateReservation.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-end fw-bold">@r.Montant.ToString("N2") DHs</td>
+                                        <td>
+                                            <span class="badge-custom badge-success-custom">
+                                                @r.Statut
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LIGNE 3 ================= -->
+    <div class="row g-4">
+
+        <!-- MEILLEURES OFFRES -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="content-card h-100">
+                <div class="card-header-custom">
+                    <i class="bi bi-trophy"></i>
+                    Meilleures offres
+                </div>
+
+                <div class="card-body-custom p-0">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ville</th>
+                                <th class="text-end">Réservations</th>
+                                <th class="text-end">Revenu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var rank = 1;
+                            }
+                            @foreach (var v in Model.VillesPlusReservees)
+                            {
+                                <tr>
+                                    <td><strong>@rank</strong></td>
+                                    <td>
+                                        <i class="bi bi-geo-alt me-1 text-primary"></i>
+                                        @v.Ville
+                                    </td>
+                                    <td class="text-end">@v.NombreReservations</td>
+                                    <td class="text-end fw-bold">@v.MontantTotal.ToString("N2") DHs</td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRAPHIQUE -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="content-card h-100">
+                <div class="card-header-custom d-flex justify-content-between">
+                    <div>
+                        <i class="bi bi-bar-chart"></i>
+                        Réservations par ville
+                    </div>
+                    <select class="form-select form-select-sm w-auto">
+                        <option>7 jours</option>
+                        <option>30 jours</option>
+                        <option selected>Année</option>
+                    </select>
+                </div>
+
+                <div class="card-body-custom">
+                    <div class="chart-container mb-3">
+                        <canvas id="villesChart"></canvas>
+                    </div>
+
+                    <!-- Stats rapides -->
+                    <div class="row text-center">
+                        <div class="col">
+                            <div class="fw-bold fs-5">@Model.TotalReservations</div>
+                            <small class="text-muted">Réservations</small>
+                        </div>
+                        <div class="col">
+                            <div class="fw-bold fs-5">@Model.ActiveOffers</div>
+                            <small class="text-muted">Offres actives</small>
+                        </div>
+                        <div class="col">
+                            <div class="fw-bold fs-5">@Model.TotalRevenue.ToString("N0") DHs</div>
+                            <small class="text-muted">Revenus</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var ctx = document.getElementById('villesChart').getContext('2d');
+            var villesData = @Html.Raw(Json.Serialize(Model.VillesPlusReservees));
+
+            var labels = villesData.map(function(item) {
+                return item.ville;
+            });
+
+            var data = villesData.map(function(item) {
+                return item.nombreReservations;
+            });
+
+            // Couleurs pour le graphique
+            const chartColors = [
+                'rgba(30, 136, 229, 0.8)',   
+                'rgba(67, 160, 71, 0.8)',    
+                'rgba(255, 152, 0, 0.8)',    
+                'rgba(229, 57, 53, 0.8)',    
+                'rgba(96, 125, 139, 0.8)'    
+            ];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Nombre de réservations',
+                        data: data,
+                        backgroundColor: chartColors,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(38, 50, 56, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#607d8b',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#607d8b',
+                                stepSize: 1,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
